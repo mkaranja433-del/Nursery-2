@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nursery Ledger</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2C6A3C"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="A phone record book for a vegetable seedling nursery. Take orders, read M-Pesa payment messages, make receipts, track sowing batches with sold and remaining seedlings, seed stock, weekly sales target, daily tasks and reminders, and ask Claude for advice. Data is saved to the owner’s Claude account.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EEF1E8;--card:#fff;--ink:#1E2A1B;--mut:#5B6856;--line:#D3D9C8;--g:#2C6A3C;--gt:#fff;--bad:#B3432A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121810;--card:#1C2419;--ink:#E6EBDF;--mut:#9AA891;--line:#2E392A;--g:#6FBF82;--gt:#10200F;--bad:#F08A6C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121810;--card:#1C2419;--ink:#E6EBDF;--mut:#9AA891;--line:#2E392A;--g:#6FBF82;--gt:#10200F;--bad:#F08A6C;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin-inline:auto;padding:14px 12px 80px}
+h1{font-size:1.45rem;margin:2px 0;letter-spacing:-.01em}h2{font-size:1.05rem;margin:14px 0 6px}
+.sub{color:var(--mut);margin:0 0 10px;font-size:.85rem}
+nav{display:flex;gap:4px;margin:8px 0 12px;overflow-x:auto}
+nav button{flex:1;min-width:58px;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:inherit;font-size:.8rem;font-weight:600}
+nav button[aria-selected="true"]{background:var(--g);color:var(--gt);border-color:var(--g)}
+form,.item,details,.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w{grid-column:1/-1}
+label{font-size:.78rem;color:var(--mut);display:block}
+input,select,textarea{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+button{font:inherit}.pri{background:var(--g);color:var(--gt);border:0;border-radius:8px;padding:11px;font-weight:700}
+.sm{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 10px;margin:6px 6px 0 0;font-size:.85rem}.sm.d{color:var(--bad)}
+.item h3{margin:0;font-size:1rem}.item p{margin:2px 0;color:var(--mut);font-size:.88rem}
+.tag{display:inline-block;background:var(--g);color:var(--gt);border-radius:6px;padding:1px 8px;font-size:.76rem;font-weight:600}.tag.o{background:var(--bad);color:#fff}
+.big{font-size:1.5rem;font-weight:700}.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g)}
+.neg{color:var(--bad)}.empty{color:var(--mut);text-align:center;padding:16px}.sec{display:none}.sec.on{display:block}
+pre{white-space:pre-wrap;font:inherit;margin:0 0 6px}.msg{padding:8px 10px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.msg.u{background:var(--g);color:var(--gt);margin-left:24px}.msg.a{background:var(--card);border:1px solid var(--line);margin-right:24px}
+a{color:var(--g);font-weight:600}
+a.sm{display:inline-block;text-decoration:none;color:var(--ink);font-weight:400}
+.mic{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:12px 18px;border-radius:24px;border:0;background:var(--g);color:var(--gt);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}.mic.on{background:var(--bad);color:#fff}
+</style></head><body>
+<h1>Nursery Ledger</h1><p class="sub" id="st">Connecting to your saved data…</p>
+<nav role="tablist"><button data-t="h" aria-selected="true">Home</button><button data-t="o" aria-selected="false">Orders</button><button data-t="b" aria-selected="false">Batches</button><button data-t="s" aria-selected="false">Stock</button><button data-t="t" aria-selected="false">Tasks</button><button data-t="l" aria-selected="false">Log</button><button data-t="x" aria-selected="false">Money</button><button data-t="p" aria-selected="false">People</button><button data-t="a" aria-selected="false">Ask AI</button></nav>
+
+<section id="h" class="sec on"><div class="box"><div class="sub">This week’s sales (Mon–Sun)</div><div class="big" id="wk">KSh 0</div><div class="bar"><i id="wb" style="width:0"></i></div><div class="sub" id="wt"></div></div>
+<div class="box"><b>To do today</b><div id="td"></div></div>
+<div class="box"><b>Ready to sell soon</b><div id="hr"></div></div>
+<div class="box"><b>Seeds to buy</b><div id="bl"></div></div>
+<div class="box"><b>Customers who owe you</b><div id="ow"></div></div>
+<div class="box neg" id="bkw" hidden></div>
+<details><summary>Backup and restore</summary><div class="box"><p class="sub">Your records live only on this phone. Save a backup every week and send it to yourself on WhatsApp or email.</p><button class="sm" id="bsv">Save backup file</button><button class="sm" id="bsh">Share backup</button><button class="sm" id="bcp">Copy backup text</button><label>Restore from a backup file</label><input type="file" id="bfl" accept=".json,application/json"><label>Or paste backup text</label><textarea id="btx" rows="3"></textarea><button class="sm d" id="brs">Restore from text</button><p class="sub" id="bms"></p></div></details>
+<details><summary>Business settings</summary><form id="fc"><div class="w"><label>Business name (on receipts)</label><input name="name"></div><div class="w"><label>Weekly sales target (KSh)</label><input name="target" type="number" min="0"></div><div class="w"><label>How customers pay you (shown in reminders)</label><input name="pay" placeholder="e.g. Till 123456 or 0712 345 678"></div><button class="pri w">Save settings</button></form></details></section>
+
+<section id="o" class="sec"><div class="box"><b>Paste an M-Pesa message</b><textarea id="mp" rows="3" placeholder="Paste the SMS you received from M-Pesa"></textarea><button class="sm" id="mpr">Read message</button><div id="mpo"></div></div>
+<form id="fo"><div class="w"><label>Customer</label><input name="cust" required></div><div><label>Phone</label><input name="ph" type="tel"></div><div><label>Date</label><input name="d" type="date" required></div>
+<div class="w"><label>Crop</label><input name="crop" required placeholder="e.g. Tomato Anna F1"></div><div><label>Seedlings</label><input name="qty" type="number" min="1" required></div><div><label>Price each (KSh)</label><input name="pr" type="number" min="0" step="any" required></div>
+<div class="w"><label>From batch (optional)</label><select name="b" id="ob"></select></div><button class="pri w">Save order</button></form>
+<div id="rc" class="box" hidden></div><div id="lo"></div></section>
+
+<section id="b" class="sec"><div class="box"><b>Expected to sell</b><div id="le"></div></div><div class="box"><b>Loss by crop</b><div id="lc"></div></div><form id="fb"><div class="w"><label>Crop</label><input name="crop" required></div><div><label>Trays sown</label><input name="tr" type="number" min="1" required></div><div><label>Cells per tray</label><input name="ce" type="number" min="1" value="200" required></div><div class="w"><label>Sowing date</label><input name="d" type="date" required></div><div class="w"><label>Expected selling date</label><input name="ex" type="date"></div><button class="pri w">Add batch</button></form><div id="lb"></div></section>
+
+<section id="s" class="sec"><form id="fs"><div class="w"><label>Seed or item</label><input name="item" required placeholder="e.g. Cabbage Gloria seed"></div><div><label>In stock</label><input name="qty" type="number" min="0" step="any" required></div><div><label>Reorder at</label><input name="min" type="number" min="0" step="any" required></div><div class="w"><label>Unit</label><input name="u" placeholder="packets, kg, bags"></div><button class="pri w">Add to stock</button></form><div id="ls"></div></section>
+
+<section id="t" class="sec"><form id="ft"><div class="w"><label>Date</label><input name="d" type="date" required></div><div class="w"><label>What to do</label><input name="x" required placeholder="e.g. Drench trays 1–20, buy seed"></div><button class="pri w">Add reminder</button></form><div id="lt"></div></section>
+
+<section id="l" class="sec"><form id="fl"><div><label>Date</label><input name="d" type="date" required></div><div><label>Type</label><select name="t"><option>Fertigation</option><option>Foliar feed</option><option>Fungicide</option><option>Insecticide</option><option>Biological</option><option>Other</option></select></div><div class="w"><label>Product</label><input name="p" list="prods" required placeholder="e.g. Matco"></div><datalist id="prods"><option>Matco</option><option>Mistress</option><option>Valete</option><option>Propamocarb</option><option>Calcium nitrate</option><option>Easy Grow Vegetative</option><option>Captain P</option><option>Sure K</option><option>Neem oil</option><option>Imidacloprid</option><option>Trichoderma</option></datalist><div><label>Rate</label><input name="r" placeholder="e.g. 1.5 g/L"></div><div><label>Batch</label><select name="b" id="lbs"></select></div><div class="w"><label>Notes</label><input name="n" placeholder="Weather, tank size, results"></div><button class="pri w">Save entry</button></form><div id="ll"></div></section>
+<section id="x" class="sec"><div class="box" id="ms"></div><form id="fx"><div><label>Date</label><input name="d" type="date" required></div><div><label>Category</label><select name="c"><option>Seed</option><option>Media</option><option>Fertilizer</option><option>Chemicals</option><option>Labour</option><option>Transport</option><option>Other</option></select></div><div class="w"><label>Item</label><input name="i" required placeholder="e.g. Cocopeat 20 bags"></div><div class="w"><label>Amount (KSh)</label><input name="a" type="number" min="0" step="any" required></div><button class="pri w">Save expense</button></form><div id="lx"></div></section>
+<section id="p" class="sec"><div id="lp"></div></section>
+<button class="mic" id="mic" hidden>Speak</button>
+<section id="a" class="sec"><div class="box"><b>Ask AI (needs internet)</b><div id="ch"></div><textarea id="q" rows="3" placeholder="Ask about damping off, pricing, spray plans…"></textarea><button class="pri" id="sd" style="width:100%;margin-top:8px">Send</button></div>
+<div class="box"><b>Other assistants</b><p class="sub">These open in a new tab. They can’t be built into this page.</p><a href="https://gemini.google.com" target="_blank" rel="noopener">Open Gemini</a> &nbsp; <a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT</a></div></section>
+
+<script>
+(function(){
+ const K='nursery-offline-v1';let M={};try{M=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+ const subs=[],save=()=>{try{localStorage.setItem(K,JSON.stringify(M))}catch(e){alert('Storage is full or blocked. Save a backup now.')}},fire=()=>subs.forEach(f=>f());
+ const snap=()=>({metadata:{fromCache:false},docs:Object.entries(M).map(([id,v])=>({id,data:()=>v}))});
+ const col={doc:id=>({set:async o=>{M[id]=o;save();fire()},delete:async()=>{delete M[id];save();fire()}}),onSnapshot:n=>{subs.push(()=>n(snap()));setTimeout(()=>n(snap()),0)}};
+ window.__db={get:()=>M,set:o=>{M=o;save();fire()}};
+ window.claude={use:async n=>n=='db'?{collection:()=>col}:n=='user'?{id:async()=>'local'}:null};
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+})();
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'KSh '+Math.round(Number(n)||0).toLocaleString('en-KE');
+const iso=(o=0)=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4+o*864e5).toISOString().slice(0,10);
+const mon=()=>iso(-((new Date(iso()+'T00:00:00Z').getUTCDay()+6)%7));
+let col=null,D=[],pm=null,chat=[],sm=null;
+const of=k=>D.filter(x=>x.k===k),cfg=()=>D.find(x=>x.id==='cfg')||{name:'Highlands Organic Farm',target:0};
+const sold=b=>of('o').filter(o=>o.b===b.id&&o.dv).reduce((a,o)=>a+o.qty,0);
+const tot=o=>o.qty*o.pr,bal=o=>tot(o)-(o.paid||0),rem=b=>b.tr*b.ce-sold(b)-(b.lost||0);
+function setDates(){document.querySelectorAll('form input[type=date]').forEach(e=>e.value=e.name=='ex'?'':e.closest('#ft')?iso(1):iso())}setDates();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+async function put(o,id){if(!col){$('#st').textContent='Not saved: cloud save is unavailable here.';return}
+ try{await col.doc(id||'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).set(o)}catch(e){$('#st').textContent='Could not save. Check your connection and try again.'}}
+const patch=(x,p)=>{const {id,...r}=x;return put({...r,...p},id)};
+function two(btn,fn){if(btn.dataset.s){fn();return}btn.dataset.s=1;btn.textContent='Tap again to delete';setTimeout(()=>{delete btn.dataset.s;btn.textContent='Delete'},3000)}
+const tag=(t,o)=>`<span class="tag${o?' o':''}">${t}</span>`;
+function render(){
+ const c=cfg(),os=of('o'),bs=of('b'),ss=of('s'),ts=of('t');
+ const m=mon(),wk=os.filter(o=>o.d>=m&&o.d<=iso()).reduce((a,o)=>a+tot(o),0),tg=+c.target||0;
+ $('#wk').textContent=money(wk);$('#wb').style.width=(tg?Math.min(100,wk/tg*100):0)+'%';$('#wt').textContent=tg?`Target ${money(tg)}, ${Math.round(wk/tg*100)}% reached`:'Set a weekly target in Business settings.';
+ const due=ts.filter(t=>!t.done&&t.d<=iso()),nx=ts.filter(t=>!t.done&&t.d===iso(1)).length;
+ $('#td').innerHTML=(due.length?due.map(t=>`<p>${t.d<iso()?tag('Late',1)+' ':''}${esc(t.x)} <button class="sm" data-a="tk" data-id="${t.id}">Done</button></p>`).join(''):'<p class="sub">Nothing due today.</p>')+(nx?`<p class="sub">${nx} reminder${nx>1?'s':''} for tomorrow.</p>`:'');
+ const low=ss.filter(s=>s.qty<=s.min);$('#bl').innerHTML=low.length?low.map(s=>`<p>${esc(s.item)}: ${s.qty} ${esc(s.u)} left</p>`).join(''):'<p class="sub">Stock is fine.</p>';
+ const ow=os.filter(o=>bal(o)>0);$('#ow').innerHTML=ow.length?ow.map(o=>`<p>${esc(o.cust)}: ${money(bal(o))}</p>`).join('')+`<p><b>Total ${money(ow.reduce((a,o)=>a+bal(o),0))}</b></p>`:'<p class="sub">Everyone has paid.</p>';
+ $('#fc').name.value=c.name;$('#fc').target.value=c.target||'';$('#fc').pay.value=c.pay||'';
+ $('#ob').innerHTML='<option value="">None</option>'+bs.filter(b=>rem(b)>0).map(b=>`<option value="${b.id}">${esc(b.crop)} (${rem(b)} left)</option>`).join('');
+ $('#lo').innerHTML=os.length?os.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(o=>`<div class="item"><h3>${esc(o.cust)} ${bal(o)<=0?tag('Paid'):tag(o.paid?'Part paid':'Unpaid',1)} ${o.dv?tag('Delivered'):''}</h3><p>${o.qty} ${esc(o.crop)} at ${money(o.pr)}, ${esc(o.d)}</p><p>Total ${money(tot(o))}, paid ${money(o.paid)}, balance ${money(bal(o))}</p>
+ <button class="sm" data-a="rc" data-id="${o.id}">Receipt</button>${o.dv?'':`<button class="sm" data-a="dv" data-id="${o.id}">Mark delivered</button>`}${o.b?'':`<select data-a="ob" data-id="${o.id}"><option value="">Take from batch…</option>${bs.filter(b=>rem(b)>0).map(b=>`<option value="${b.id}">${esc(b.crop)} (${rem(b)} left)</option>`).join('')}</select>`}${o.paid>0?`<button class="sm" data-a="m1" data-id="${o.id}">Thank-you message</button>`:''}${bal(o)>0?`<button class="sm" data-a="m2" data-id="${o.id}">Payment reminder</button>`:''}<button class="sm d" data-a="del" data-id="${o.id}">Delete</button></div>`).join(''):'<div class="empty">No orders yet.</div>';
+ $('#lb').innerHTML=bs.length?bs.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(b=>{const t=b.tr*b.ce,s=sold(b),r=t-s-(b.lost||0);return `<div class="item"><h3>${esc(b.crop)}</h3><p>Sown ${esc(b.d)}: ${b.tr} trays, ${t} seedlings</p><p>Sold ${s}, lost ${b.lost||0}, <b class="${r<0?'neg':''}">still growing ${r}</b></p>
+ <label>Lost to damping off or other causes</label><input type="number" min="0" value="${b.lost||0}" data-a="lost" data-id="${b.id}"><label>Expected selling date</label><input type="date" value="${esc(b.ex||'')}" data-a="ex" data-id="${b.id}"><button class="sm d" data-a="del" data-id="${b.id}">Delete</button></div>`}).join(''):'<div class="empty">No batches yet. Add your first sowing.</div>';
+ $('#ls').innerHTML=ss.length?ss.map(s=>`<div class="item"><h3>${esc(s.item)} ${s.qty<=s.min?tag('Buy',1):''}</h3><p>${s.qty} ${esc(s.u)} in stock, reorder at ${s.min}</p><button class="sm" data-a="q-" data-id="${s.id}">−1</button><button class="sm" data-a="q+" data-id="${s.id}">+1</button><button class="sm d" data-a="del" data-id="${s.id}">Delete</button></div>`).join(''):'<div class="empty">No stock items yet.</div>';
+ $('#lt').innerHTML=ts.length?ts.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(t=>`<div class="item"><h3>${t.done?'<s>'+esc(t.x)+'</s>':esc(t.x)}</h3><p>${esc(t.d)}</p><button class="sm" data-a="tk" data-id="${t.id}">${t.done?'Undo':'Done'}</button><button class="sm d" data-a="del" data-id="${t.id}">Delete</button></div>`).join(''):'<div class="empty">No reminders yet.</div>';
+ $('#lbs').innerHTML='<option value="">All / none</option>'+bs.map(b=>`<option value="${b.id}">${esc(b.crop)} (${esc(b.d)})</option>`).join('');
+ const ls=of('l'),xs=of('x');
+ $('#ll').innerHTML=ls.length?ls.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(l=>{const b=bs.find(y=>y.id===l.b);return `<div class="item"><h3>${esc(l.p)} ${tag(esc(l.t))}</h3><p>${esc(l.d)}${l.r?', '+esc(l.r):''}${b?', '+esc(b.crop):''}</p>${l.n?`<p>${esc(l.n)}</p>`:''}<button class="sm d" data-a="del" data-id="${l.id}">Delete</button></div>`}).join(''):'<div class="empty">No sprays or feeds logged yet.</div>';
+ const inc=os.reduce((a,o)=>a+(o.paid||0),0),exp=xs.reduce((a,x)=>a+x.a,0),mo=iso().slice(0,7),mi=os.filter(o=>o.d.startsWith(mo)).reduce((a,o)=>a+(o.paid||0),0),me=xs.filter(x=>x.d.startsWith(mo)).reduce((a,x)=>a+x.a,0);
+ $('#ms').innerHTML=`<p>This month: received ${money(mi)}, spent ${money(me)}, <b class="${mi-me<0?'neg':''}">profit ${money(mi-me)}</b></p><p>All time: received ${money(inc)}, spent ${money(exp)}, <b class="${inc-exp<0?'neg':''}">profit ${money(inc-exp)}</b></p>`;
+ $('#lx').innerHTML=xs.length?xs.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="item"><h3>${esc(x.i)}</h3><p>${esc(x.d)}, ${esc(x.c)}, <b class="neg">${money(x.a)}</b></p><button class="sm d" data-a="del" data-id="${x.id}">Delete</button></div>`).join(''):'<div class="empty">No expenses yet.</div>';
+ const cu={};os.forEach(o=>{const k=(o.ph||'').slice(-9)||o.cust.trim().toLowerCase(),c=cu[k]=cu[k]||{n:o.cust,ph:o.ph,c:0,t:0,ow:0,l:''};c.c++;c.t+=tot(o);c.ow+=bal(o);if(o.d>=c.l){c.l=o.d;c.n=o.cust}});
+ const cl=Object.values(cu).sort((a,b)=>b.t-a.t);
+ $('#lp').innerHTML=cl.length?cl.map(c=>`<div class="item"><h3>${esc(c.n)} ${c.c>1?tag('Repeat buyer'):''}</h3><p>${c.c} order${c.c>1?'s':''}, bought ${money(c.t)}${c.ow>0?', owes '+money(c.ow):''}</p><p>Last order ${esc(c.l)}${c.ph?', '+esc(c.ph):''}</p></div>`).join(''):'<div class="empty">Customers appear here after you save orders.</div>';
+ const lq={};bs.forEach(b=>{const k=b.crop.trim().toLowerCase(),c=lq[k]=lq[k]||{n:b.crop,s:0,so:0,l:0};c.s+=b.tr*b.ce;c.so+=sold(b);c.l+=b.lost||0});
+ const la=Object.values(lq).sort((a,b)=>b.l/b.s-a.l/a.s);
+ $('#lc').innerHTML=la.length?la.map(c=>`<p>${esc(c.n)}: ${Math.round(c.l/c.s*100)}% lost (${c.l} of ${c.s}), sold ${c.so}</p>`).join(''):'<p class="sub">Add batches to see which crops lose the most.</p>';
+ const dd=s=>Math.round((new Date(s+'T00:00:00Z')-new Date(iso()+'T00:00:00Z'))/864e5),dl=n=>n<0?`${-n} day${n<-1?'s':''} overdue`:n==0?'today':`in ${n} day${n>1?'s':''}`;
+ const ex=bs.filter(b=>b.ex&&b.tr*b.ce-sold(b)-(b.lost||0)>0).sort((a,b)=>a.ex.localeCompare(b.ex)),line=b=>{const n=dd(b.ex);return `<p class="${n<0?'neg':''}">${esc(b.crop)}: ${b.tr*b.ce-sold(b)-(b.lost||0)} seedlings, ${esc(b.ex)} (${dl(n)})</p>`};
+ $('#le').innerHTML=ex.length?ex.map(line).join(''):'<p class="sub">Add an expected selling date to a batch.</p>';
+ const soon=ex.filter(b=>dd(b.ex)<=7);$('#hr').innerHTML=soon.length?soon.map(line).join(''):'<p class="sub">Nothing due in the next 7 days.</p>';
+}
+const norm=p=>{let d=(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='254'+d.slice(1);else if(d.length==9)d='254'+d;return d};
+function msg(o,t,l){const c=cfg(),sw=l=='sw',b=money(bal(o)),r=(o.refs||[]).join(', '),it=`${o.qty} ${o.crop}`,pay=c.pay?' '+c.pay:'';
+ if(t=='ack')return sw?`Habari ${o.cust}, tumepokea malipo yako ya ${money(o.paid)}${r?' (M-Pesa '+r+')':''} ya oda ya miche ${it}. ${bal(o)>0?'Salio: '+b+'.':'Umelipa kikamilifu.'} Asante, ${c.name}.`:`Hello ${o.cust}, we have received your payment of ${money(o.paid)}${r?' (M-Pesa '+r+')':''} for your order of ${it} seedlings. ${bal(o)>0?'Balance: '+b+'.':'Your order is fully paid.'} Thank you, ${c.name}.`;
+ return sw?`Habari ${o.cust}, ukumbusho kutoka ${c.name}: oda yako ya miche ${it} (${money(tot(o))}) ina salio la ${b}. Tafadhali lipa kupitia M-Pesa${pay}. Asante.`:`Hello ${o.cust}, a friendly reminder from ${c.name}: your order of ${it} seedlings (${money(tot(o))}) has a balance of ${b}. Please pay via M-Pesa${pay}. Thank you.`}
+function msgBox(id,t,l='en'){const o=D.find(y=>y.id===id);if(!o)return;const r=$('#rc');r.hidden=false;
+ r.innerHTML=`<textarea id="mt" rows="6"></textarea><button class="sm" data-a="mc" data-id="${id}" data-t="${t}" data-l="en">English</button><button class="sm" data-a="mc" data-id="${id}" data-t="${t}" data-l="sw">Kiswahili</button><div><a class="sm" id="mw" target="_blank" rel="noopener">WhatsApp</a><a class="sm" id="msm">SMS</a><button class="sm" id="mcp">Copy</button><button class="sm" id="rcl">Close</button></div>`;
+ const ta=$('#mt');ta.value=msg(o,t,l);const up=()=>{const p=norm(o.ph),x=encodeURIComponent(ta.value);$('#mw').href=`https://wa.me/${p}?text=${x}`;$('#msm').href=`sms:${p?'+'+p:''}?body=${x}`};up();ta.oninput=up;
+ $('#mcp').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);$('#mcp').textContent='Copied'}catch(e){ta.select()}};$('#rcl').onclick=()=>r.hidden=true;r.scrollIntoView()}
+function receipt(o){const c=cfg(),n=o.no||0;return `${c.name}\nReceipt R-${String(n).padStart(4,'0')}   ${o.d}\nCustomer: ${o.cust}${o.ph?' ('+o.ph+')':''}\n${o.qty} ${o.crop} seedlings at ${money(o.pr)} = ${money(tot(o))}\nPaid: ${money(o.paid)}${(o.refs||[]).length?' (M-Pesa '+o.refs.join(', ')+')':''}\nBalance: ${money(bal(o))}\nThank you for your business.`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName=='INPUT')return;const id=t.dataset.id,x=D.find(y=>y.id===id),a=t.dataset.a;
+ if(a=='del')two(t,()=>col.doc(id).delete());
+ else if(a=='dv')patch(x,{dv:true});else if(a=='m1')msgBox(id,'ack');else if(a=='m2')msgBox(id,'rem');else if(a=='mc')msgBox(id,t.dataset.t,t.dataset.l);else if(a=='tk')patch(x,{done:!x.done});
+ else if(a=='q+'||a=='q-')patch(x,{qty:Math.max(0,x.qty+(a=='q+'?1:-1))});
+ else if(a=='rc'){const r=$('#rc'),txt=receipt(x);r.hidden=false;r.innerHTML=`<pre>${esc(txt)}</pre><button class="sm" id="rcp">Copy</button><button class="sm" id="rsh">Share</button><button class="sm" id="rcl">Close</button>`;
+  $('#rcp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#rcp').textContent='Copied'}catch(e){$('#rcp').textContent='Select the text to copy'}};
+  if(navigator.share)$('#rsh').onclick=()=>navigator.share({text:txt}).catch(()=>{});else $('#rsh').hidden=true;$('#rcl').onclick=()=>r.hidden=true;r.scrollIntoView()}});
+document.addEventListener('change',e=>{const t=e.target,x=D.find(y=>y.id===t.dataset.id);if(t.dataset.a=='lost')patch(x,{lost:Math.max(0,+t.value||0)});else if(t.dataset.a=='ex')patch(x,{ex:t.value});else if(t.dataset.a=='ob'&&t.value)patch(x,{b:t.value})});
+function hook(f,fn){$(f).onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)));e.target.reset();setDates()}}
+hook('#fo',o=>{const n=Math.max(0,...of('o').map(x=>x.no||0))+1;put({k:'o',no:n,cust:o.cust,ph:o.ph,d:o.d,crop:o.crop,qty:+o.qty,pr:+o.pr,b:o.b,paid:0,refs:[],dv:false})});
+hook('#fb',o=>put({k:'b',crop:o.crop,tr:+o.tr,ce:+o.ce,d:o.d,ex:o.ex||'',lost:0}));
+hook('#fs',o=>put({k:'s',item:o.item,qty:+o.qty,min:+o.min,u:o.u}));
+hook('#ft',o=>put({k:'t',d:o.d,x:o.x,done:false}));
+hook('#fl',o=>put({k:'l',d:o.d,t:o.t,p:o.p,r:o.r,b:o.b,n:o.n}));
+hook('#fx',o=>put({k:'x',d:o.d,i:o.i,c:o.c,a:+o.a}));
+$('#fc').onsubmit=e=>{e.preventDefault();put({k:'cfg',name:e.target.name.value||'Highlands Organic Farm',target:+e.target.target.value||0,pay:e.target.pay.value},'cfg')};
+$('#mpr').onclick=()=>{const s=$('#mp').value,code=(s.match(/\b([A-Z0-9]{10})\s+Confirmed/i)||[])[1],amt=+((s.match(/received\s+Ksh\.?\s*([\d,]+(?:\.\d+)?)/i)||[])[1]||'').replace(/,/g,''),fr=s.match(/from\s+(.+?)\s+(\+?\d{9,13})/i);
+ if(!code||!amt){$('#mpo').innerHTML='<p class="neg">I couldn’t find a payment in that message. Paste the full “Confirmed. You have received…” SMS.</p>';return}
+ const dup=of('o').some(o=>(o.refs||[]).includes(code)),un=of('o').filter(o=>bal(o)>0),ph=fr?fr[2].slice(-9):'',nm=fr?fr[1].toLowerCase().split(' '):[];
+ const best=un.find(o=>ph&&(o.ph||'').slice(-9)===ph)||un.find(o=>nm.some(w=>w.length>2&&o.cust.toLowerCase().includes(w)))||un[0];pm={code,amt};
+ $('#mpo').innerHTML=`<p>${esc(code)}: <b>${money(amt)}</b> from ${esc(fr?fr[1]:'unknown')}</p>${dup?'<p class="neg">This code is already recorded.</p>':''}${un.length?`<label>Apply to order</label><select id="mps">${un.map(o=>`<option value="${o.id}"${o===best?' selected':''}>${esc(o.cust)}, ${esc(o.crop)}, owes ${money(bal(o))}</option>`).join('')}</select><button class="sm" id="mpg"${dup?' disabled':''}>Record payment</button>`:'<p class="sub">No unpaid orders to match. Add the order first.</p>'}`;
+ if($('#mpg'))$('#mpg').onclick=()=>{const o=D.find(y=>y.id===$('#mps').value);patch(o,{paid:(o.paid||0)+pm.amt,refs:[...(o.refs||[]),pm.code]});$('#mpo').innerHTML='<p>Payment recorded.</p>';$('#mp').value=''}};
+function draw(){const h=$('#ch');h.textContent='';chat.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role=='user'?'u':'a');d.textContent=m.content;h.append(d)})}
+$('#sd').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;sm=sm||await claude.use('sample');if(!sm){chat.push({role:'assistant',content:'Chat needs internet and only works in the online version. Use the links below when you are online.'});draw();return}
+ chat.push({role:'user',content:q});$('#q').value='';draw();
+ try{const pre='You are an expert vegetable seedling propagation and nursery business adviser for a commercial nursery in the Kenyan Highlands. Give practical, detailed answers with prices in KSh.\n\n';
+  const r=await sm(chat.map((m,i)=>i==0?{...m,content:pre+m.content}:m),{cache:false});chat.push({role:'assistant',content:r.text})}catch(e){chat.push({role:'assistant',content:'Could not reach Claude: '+(e.message||e.code)})}draw()};
+let lf=null;document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=date]),textarea'))lf=e.target});
+(async()=>{try{const d=await claude.use('dictation');if(!d)return;const m=$('#mic');m.hidden=false;let on=false;
+ d.onFinal(({text})=>{if(!lf)return;if(lf.type=='number'){const n=text.replace(/[^\d.]/g,'');if(n)lf.value=n}else lf.value=(lf.value?lf.value+' ':'')+text});
+ d.onState(({state})=>{on=state=='listening';m.textContent=on?'Stop':'Speak';m.classList.toggle('on',on)});
+ m.onmousedown=e=>e.preventDefault();
+ m.onclick=()=>{if(on){d.stop();return}if(!lf){$('#st').textContent='Tap a field first, then tap Speak.';return}d.start().catch(()=>{})}}catch(e){}})();
+(async()=>{try{
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user){$('#st').textContent='Cloud save is unavailable. Open this link while signed in to Claude.';return}
+ col=db.collection('data/users/'+await user.id());
+ const t=setTimeout(()=>$('#st').textContent='Can’t reach your saved data yet. Check your connection.',10000);
+ col.onSnapshot(s=>{D=s.docs.map(d=>({id:d.id,...d.data()}));const c=s.metadata&&s.metadata.fromCache;if(!c)clearTimeout(t);$('#st').textContent=c?'Showing your last saved copy, syncing…':'Saved on this phone. Works without internet.';render()},e=>{clearTimeout(t);$('#st').textContent='Could not load your data: '+(e.message||e.code)})
+}catch(e){$('#st').textContent='Cloud save is unavailable here.'}})();
+render();
+</script>
+<script>
+(function(){const L=window.__db,s=t=>document.querySelector(t),K2='nursery-last-backup';
+ const stamp=()=>{try{localStorage.setItem(K2,String(Date.now()))}catch(e){}chk()};
+ function chk(){const w=s('#bkw');let t=0;try{t=+localStorage.getItem(K2)||0}catch(e){}const d=Math.floor((Date.now()-t)/864e5);w.hidden=!Object.keys(L.get()).length||!!(t&&d<7);w.textContent=t?'It has been '+d+' days since your last backup. Open Backup and restore below.':'You have not saved a backup yet. Open Backup and restore below.'}
+ const data=()=>JSON.stringify(L.get()),name=()=>'nursery-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ s('#bsv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download=name();document.body.append(a);a.click();a.remove();stamp();s('#bms').textContent='Backup file saved. Check your Downloads folder.'};
+ s('#bsh').onclick=async()=>{try{const f=new File([data()],name(),{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else await navigator.share({text:data()});stamp()}catch(e){s('#bms').textContent='Sharing is not available. Use Save backup file or Copy backup text.'}};
+ s('#bcp').onclick=async()=>{try{await navigator.clipboard.writeText(data());stamp();s('#bms').textContent='Copied. Paste it into WhatsApp or a note to keep it safe.'}catch(e){s('#btx').value=data();s('#btx').select();s('#bms').textContent='Select and copy the text above.'}};
+ function restore(txt){try{const o=JSON.parse(txt);if(!o||Array.isArray(o)||typeof o!='object')throw 0;L.set(o);s('#bms').textContent='Restored '+Object.keys(o).length+' records.';chk()}catch(e){s('#bms').textContent='That is not a valid backup.'}}
+ s('#bfl').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore)};
+ s('#brs').onclick=()=>{const b=s('#brs');if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again: this replaces current records';setTimeout(()=>{delete b.dataset.s;b.textContent='Restore from text'},4000);return}restore(s('#btx').value)};
+ chk();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script></body></html>
